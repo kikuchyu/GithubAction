@@ -1,0 +1,53 @@
+name: Black Duck SCA Scan (Verification)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  blackduck-scan:
+    # OS指定
+    runs-on: ubuntu-latest
+    steps:
+      # チェックアウト
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      # Java構築
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      # Detectダウンロード
+      - name: Download Detect JAR
+        run: |
+          mkdir -p /tmp/bd-detect
+          curl -fsSL -o /tmp/bd-detect/detect.jar \
+            https://repo.blackduck.com/bds-integrations-release/com/blackduck/integration/detect/12.2.0/detect-12.2.0.jar
+
+      # Detect実行(オフライン)
+      - name: Run Black Duck Detect (Offline mode for log verification)
+        run: |
+          java -jar /tmp/bd-detect/detect.jar \
+            --blackduck.offline.mode=true \
+            --detect.project.name="${{ github.event.repository.name }}" \
+            --detect.project.version.name="${{ github.ref_name }}" \
+            --detect.output.path="/tmp/bd-scan/output" \
+            --detect.cleanup=false \
+            --logging.level.detect=INFO \
+            --detect.tools=DETECTOR,DOCKER \
+            --detect.docker.tar="${{ github.workspace }}/nginx_1.30.6_amd64.tar" \
+            --detect.target.type=SOURCE \
+            --detect.source.path="${{ github.workspace }}"
+
+      # BDIOファイル保存
+      - name: Upload BDIO artifacts for later import
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blackduck-bdio-${{ github.run_id }}
+          path: /tmp/bd-scan/output/runs/**/bdio/*.bdio
+          if-no-files-found: ignore
