@@ -42,7 +42,7 @@ jobs:
       #      --detect.docker.tar="${{ github.workspace }}/nginx_1.30.6_amd64.tar" \
       #      --detect.target.type=SOURCE \
       #      --detect.source.path="${{ github.workspace }}"
-
+      #test
       # Detect実行(オンライン)
       - name: Run Black Duck Detect (Online mode)
         run: |
