@@ -8,7 +8,7 @@ on:
 jobs:
   blackduck-scan:
     # OS指定
-    runs-on: ubuntu-latest
+    runs-on: Self-hosted runner
     steps:
       # チェックアウト
       - name: Checkout repository
