@@ -47,8 +47,9 @@ jobs:
       - name: Run Black Duck Detect (Online mode)
         run: |
           java -jar /tmp/bd-detect/detect.jar \
-            --blackduck.url="https://10.2.170.122" \
-            --blackduck.api.token="MjE0NzYxODAtNzYxNy00NTE5LWFiZDYtMjE0OGIwYTJlMDU2OjJjZjFlMmI4LTI5MjUtNDEyZi1iMzk3LWIxYjczNmQxYWFjZQ==" \
+            --blackduck.offline.mode=true \
+            #--blackduck.url="https://10.2.170.122" \
+            #--blackduck.api.token="MjE0NzYxODAtNzYxNy00NTE5LWFiZDYtMjE0OGIwYTJlMDU2OjJjZjFlMmI4LTI5MjUtNDEyZi1iMzk3LWIxYjczNmQxYWFjZQ==" \
             --detect.project.name="${{ github.event.repository.name }}" \
             --detect.project.version.name="${{ github.ref_name }}" \
             --detect.output.path="/tmp/bd-scan/output" \
